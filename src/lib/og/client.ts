@@ -4,16 +4,17 @@ import { site } from "@/config/site";
 
 export interface ShareCardData { symbol: string; name: string; score: number; band: string; regime: string | null; trend: string; momentum: string; rs: string; risk: string; asOf: string }
 
-type OgBinding = { fetch: (req: Request) => Promise<Response> };
+const DEFAULT_OG_URL = "https://pegmarkets-og.backlinkbatch2018.workers.dev";
 
-async function binding(): Promise<OgBinding | null> {
+async function rendererUrl(): Promise<string> {
+  if (process.env.OG_WORKER_URL) return process.env.OG_WORKER_URL;
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = await getCloudflareContext({ async: true });
-    return ((env as Record<string, unknown>).OG as OgBinding | undefined) ?? null;
-  } catch {
-    return null;
-  }
+    const v = (env as Record<string, unknown>).OG_WORKER_URL;
+    if (typeof v === "string" && v) return v;
+  } catch { /* not on Cloudflare */ }
+  return DEFAULT_OG_URL;
 }
 
 /**
@@ -24,14 +25,12 @@ export async function renderOg(payload: { kind: "share" | "home" | "hero"; data?
   const body = JSON.stringify({ ...payload, mark: OG_MARK });
   const init: RequestInit = { method: "POST", headers: { "Content-Type": "application/json" }, body };
   try {
-    // Prefer a plain HTTPS call: a service-binding invocation shares the caller's CPU budget,
-    // which is too small on the free plan for a raster render. The URL gives the renderer its own budget.
-    const url = process.env.OG_WORKER_URL;
-    const b = url ? null : await binding();
-    const call = () => (url ? fetch(url, init) : b ? b.fetch(new Request("https://og.internal/render", init)) : Promise.resolve(null));
-    let res = await call();
-    if (res && !res.ok) res = await call(); // a cold renderer isolate can miss its CPU budget once; the retry hits a warm one
-    if (!res || !res.ok) return null;
+    // Plain HTTPS call on purpose: a service-binding invocation shares the caller's CPU budget,
+    // which is too small on the free plan for a raster render. A URL gives the renderer its own budget.
+    const url = await rendererUrl();
+    let res = await fetch(url, init);
+    if (!res.ok) res = await fetch(url, init); // a cold renderer isolate can miss its CPU budget once
+    if (!res.ok) { console.warn("[og] renderer responded", res.status); return null; }
     return new Response(res.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
   } catch (err) {
     console.warn("[og] render failed:", err instanceof Error ? err.message : err);
