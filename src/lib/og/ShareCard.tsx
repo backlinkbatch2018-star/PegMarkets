@@ -30,10 +30,10 @@ export async function shareCardOptions(width = 1200, height = 675): Promise<Imag
     width,
     height,
     fonts: [
-      { name: "Serif", data: f.serif, style: "normal", weight: 400 },
-      { name: "Serif", data: f.serifItalic, style: "italic", weight: 400 },
-      { name: "Sans", data: f.sans, style: "normal", weight: 400 },
-      { name: "Sans", data: f.sansBold, style: "normal", weight: 600 },
+      { name: "Serif", data: f.serif as ArrayBuffer, style: "normal", weight: 400 },
+      { name: "Serif", data: f.serifItalic as ArrayBuffer, style: "italic", weight: 400 },
+      { name: "Sans", data: f.sans as ArrayBuffer, style: "normal", weight: 400 },
+      { name: "Sans", data: f.sansBold as ArrayBuffer, style: "normal", weight: 600 },
     ],
   };
 }

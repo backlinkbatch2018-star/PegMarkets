@@ -11,10 +11,15 @@
     "test": "vitest run",
     "assets": "tsx scripts/generate-brand-assets.ts",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.8.0",
+    "@opennextjs/cloudflare": "^1.20.2",
     "@vercel/og": "^1.0.1",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^1.33.0",
@@ -43,7 +48,8 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
     "typescript": "^5",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "wrangler": "^4.125.0"
   },
   "optionalDependencies": {
     "@emnapi/core": "1.11.3",

@@ -1,18 +1,16 @@
-import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { FONT_SANS, FONT_SANS_BOLD, FONT_SERIF, FONT_SERIF_ITALIC } from "./embedded";
 
-const dir = path.join(process.cwd(), "src", "assets", "fonts");
-let cache: Promise<{ serif: Buffer; serifItalic: Buffer; sans: Buffer; sansBold: Buffer }> | null = null;
+function decode(b64: string): ArrayBuffer {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
 
-export function loadFonts() {
-  if (!cache) {
-    cache = Promise.all([
-      readFile(path.join(dir, "InstrumentSerif-Regular.ttf")),
-      readFile(path.join(dir, "InstrumentSerif-Italic.ttf")),
-      readFile(path.join(dir, "Geist-Regular.ttf")),
-      readFile(path.join(dir, "Geist-SemiBold.ttf")),
-    ]).then(([serif, serifItalic, sans, sansBold]) => ({ serif, serifItalic, sans, sansBold }));
-  }
+let cache: { serif: ArrayBuffer; serifItalic: ArrayBuffer; sans: ArrayBuffer; sansBold: ArrayBuffer } | null = null;
+
+/** Fonts for ImageResponse, decoded once per isolate. No filesystem access. */
+export async function loadFonts() {
+  if (!cache) cache = { serif: decode(FONT_SERIF), serifItalic: decode(FONT_SERIF_ITALIC), sans: decode(FONT_SANS), sansBold: decode(FONT_SANS_BOLD) };
   return cache;
 }

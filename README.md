@@ -122,7 +122,20 @@ npm run build       # production build
 
 `orynth-assets/` contains the hero and screenshot set. Regenerate with `scripts/capture-orynth.ts` (needs `playwright`) against a running build; the hero is rendered by `/api/orynth-hero`.
 
-## Deployment (Vercel)
+## Deployment (Cloudflare Workers — primary)
+
+The app ships with the OpenNext Cloudflare adapter (`open-next.config.ts`, `wrangler.jsonc`). Middleware runs on the edge runtime (`src/middleware.ts`) and OG fonts/background are embedded (`src/lib/og/embedded.ts`, regenerate with `npx tsx scripts/embed-og-assets.ts`).
+
+Workers Builds settings:
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Node version: 20+ (`nodejs_compat` flag is set in `wrangler.jsonc`)
+
+Add variables/secrets in the Worker settings: `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL` (pooler URL), `ANON_COOKIE_SECRET` as **secrets**; `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_CLERK_*_URL`, `NEXT_PUBLIC_APP_URL=https://pegmarkets.com` as **build-time variables** (NEXT_PUBLIC values are inlined at build). The custom domain route for pegmarkets.com is declared in `wrangler.jsonc`.
+
+Local check: `npm run preview:cf` (builds the worker and serves it with wrangler).
+
+## Deployment (Vercel — alternative)
 
 1. Import the repo, framework preset Next.js.
 2. Add the environment variables above (production Clerk keys, pooler `DATABASE_URL`, `OPENAI_API_KEY`, `NEXT_PUBLIC_APP_URL=https://pegmarkets.com`, `ANON_COOKIE_SECRET`).
