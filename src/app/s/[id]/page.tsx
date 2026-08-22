@@ -11,6 +11,8 @@ import { fmtPct, fmtPrice } from "@/lib/quant/format";
 import { labelTone, toneText, ToneDot } from "@/components/ui/Tone";
 import { Disclaimer } from "@/components/layout/Disclaimer";
 import { site } from "@/config/site";
+import { ogUrl } from "@/lib/og/client";
+import { fmtDate as fmtD } from "@/lib/quant/format";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,12 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = await getShare(id);
   if (!s) return { title: "Shared analysis" };
   const title = `${s.symbol} · PEG Score ${s.score.total} ${s.score.band}`;
+  const image = ogUrl({ kind: "share", width: 1200, height: 630, data: { symbol: s.symbol, name: s.name, score: s.score.total, band: s.score.band, regime: s.regime?.label ?? null, trend: s.classifications.trend, momentum: s.classifications.momentum, rs: s.classifications.relativeStrength, risk: s.classifications.risk, asOf: fmtD(s.asOf) } });
   return {
     title,
     description: s.summary,
     alternates: { canonical: `${site.url}/s/${id}` },
-    openGraph: { title: `${title} | PEG Markets`, description: s.summary, images: [{ url: `/s/${id}/image`, width: 1200, height: 675 }] },
-    twitter: { card: "summary_large_image", title: `${title} | PEG Markets`, description: s.summary, images: [`/s/${id}/image`] },
+    openGraph: { title: `${title} | PEG Markets`, description: s.summary, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title: `${title} | PEG Markets`, description: s.summary, images: [image] },
   };
 }
 

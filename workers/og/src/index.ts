@@ -4,7 +4,7 @@
  * POST JSON { kind: "share" | "home" | "hero", data?, width?, height? }.
  */
 import { ImageResponse } from "workers-og";
-import { FONT_SANS, FONT_SANS_BOLD, FONT_SERIF, FONT_SERIF_ITALIC } from "./embedded";
+import { FONT_SANS, FONT_SANS_BOLD, FONT_SERIF, FONT_SERIF_ITALIC, OG_MARK } from "./embedded";
 
 const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
 let fonts: { name: string; data: ArrayBuffer; weight: 400 | 600; style: "normal" | "italic" }[] | null = null;
@@ -69,11 +69,20 @@ function brandHtml(kind: "home" | "hero", w: number, h: number, mark: string) {
 
 export default {
   async fetch(req: Request): Promise<Response> {
-    if (req.method !== "POST") return new Response("PEG OG renderer", { status: 200 });
     let body: { kind: string; data?: ShareData; width?: number; height?: number; mark?: string };
-    try { body = await req.json(); } catch { return new Response("Bad request", { status: 400 }); }
+    if (req.method === "GET") {
+      // GET form: /?kind=share&symbol=NVDA&name=...&score=68&band=STRONG&regime=RISK%20ON&trend=..&momentum=..&rs=..&risk=..&asOf=..&w=1200&h=630
+      const q = new URL(req.url).searchParams;
+      const kind = q.get("kind") ?? "";
+      if (!["share", "home", "hero"].includes(kind)) return new Response("PEG OG renderer", { status: 200 });
+      const g = (k: string, max = 80) => (q.get(k) ?? "").slice(0, max);
+      body = { kind, width: Number(q.get("w") ?? 1200), height: Number(q.get("h") ?? 630), mark: OG_MARK };
+      if (kind === "share") body.data = { symbol: g("symbol", 10).toUpperCase(), name: g("name"), score: Math.max(0, Math.min(100, Number(g("score", 3)) || 0)), band: g("band", 20), regime: g("regime", 20) || null, trend: g("trend", 20), momentum: g("momentum", 20), rs: g("rs", 20), risk: g("risk", 20), asOf: g("asOf", 30), mark: OG_MARK };
+    } else if (req.method === "POST") {
+      try { body = await req.json(); } catch { return new Response("Bad request", { status: 400 }); }
+    } else return new Response("Method not allowed", { status: 405 });
     const w = Math.min(2000, Math.max(400, body.width ?? 1200)), h = Math.min(2000, Math.max(300, body.height ?? 675));
-    const mark = body.mark ?? body.data?.mark ?? "";
+    const mark = body.mark ?? body.data?.mark ?? OG_MARK;
     const html = body.kind === "share" && body.data ? shareHtml({ ...body.data, mark }, w, h) : brandHtml(body.kind === "hero" ? "hero" : "home", w, h, mark);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(html));
     const key = new Request(`https://og.pegmarkets.com/r/${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")}`);
