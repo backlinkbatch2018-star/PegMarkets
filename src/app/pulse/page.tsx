@@ -8,7 +8,7 @@ import { getMarketRegime } from "@/lib/analysis/service";
 import { getTrackedLeaders } from "@/lib/analysis/pulse";
 import { generateMarketSummary } from "@/lib/ai/read";
 import { cached } from "@/lib/market-data/cache";
-import { fmtPct, fmtTimestamp } from "@/lib/quant/format";
+import { fmtPct, fmtDate } from "@/lib/quant/format";
 import { TRACKED_UNIVERSE } from "@/config/universe";
 import { Disclaimer } from "@/components/layout/Disclaimer";
 
@@ -28,7 +28,7 @@ export default async function PulsePage() {
           <span className="eyebrow-pill">Market Pulse</span>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1fr] items-end">
             <h1 className="display text-[52px] sm:text-[72px] lg:text-[84px]">Today&apos;s <em>terrain.</em></h1>
-            {regime && <p className="text-[13px] text-muted lg:text-right font-mono tabular">Benchmarks as of {fmtTimestamp(regime.asOf)} · data may be delayed</p>}
+            {regime && <p className="text-[13px] text-muted lg:text-right font-mono tabular">Benchmarks through {fmtDate(regime.asOf)} session · data may be delayed</p>}
           </div>
         </Container>
         <Container className="mt-12">
