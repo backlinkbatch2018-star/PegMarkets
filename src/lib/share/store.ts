@@ -74,7 +74,8 @@ export async function getShare(id: string): Promise<SharedSnapshot | null> {
     try {
       const rows = await db.select().from(sharedAnalyses).where(eq(sharedAnalyses.id, id)).limit(1);
       if (rows[0]) {
-        db.update(sharedAnalyses).set({ views: sql`${sharedAnalyses.views} + 1` }).where(eq(sharedAnalyses.id, id)).catch(() => {});
+        // Awaited on purpose: floating promises are treated as a hang by the Workers runtime.
+        try { await db.update(sharedAnalyses).set({ views: sql`${sharedAnalyses.views} + 1` }).where(eq(sharedAnalyses.id, id)); } catch { /* view count is best-effort */ }
         return rows[0].snapshot as SharedSnapshot;
       }
     } catch (err) {

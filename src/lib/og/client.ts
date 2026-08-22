@@ -1,5 +1,6 @@
 import "server-only";
 import { OG_MARK } from "./mark";
+import { site } from "@/config/site";
 
 export interface ShareCardData { symbol: string; name: string; score: number; band: string; regime: string | null; trend: string; momentum: string; rs: string; risk: string; asOf: string }
 
@@ -35,5 +36,5 @@ export async function renderOg(payload: { kind: "share" | "home" | "hero"; data?
 
 /** Fallback: redirect to the static brand image so og:image is never broken. */
 export function ogFallback(): Response {
-  return Response.redirect("/brand/og-fallback.png", 302);
+  return Response.redirect(`${site.url}/brand/og-fallback.png`, 302);
 }
