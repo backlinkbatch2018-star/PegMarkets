@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }], apple: "/apple-icon.png" },
   alternates: { canonical: site.url },
   robots: { index: true, follow: true },
+  other: { "ory-verify": "orynth-240ef2bbfd8d4ef8b37dd876f900926d" },
 };
 
 export const viewport: Viewport = { themeColor: "#f5f1e8", width: "device-width", initialScale: 1 };
