@@ -1,7 +1,7 @@
 import "server-only";
 import { auth } from "@clerk/nextjs/server";
 import { getAnonId } from "./anon";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import type { AnalysisUsage } from "@/lib/analysis/types";
@@ -14,6 +14,7 @@ export interface Subject {
 }
 
 export async function getSubject(): Promise<Subject> {
+  const db = getDb();
   const { userId } = await auth();
   if (userId) {
     let plan: AnalysisUsage["plan"] = "free";

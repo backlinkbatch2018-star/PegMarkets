@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { sharedAnalyses } from "@/lib/db/schema";
 import { eq, sql } from "drizzle-orm";
 import type { Analysis } from "@/lib/analysis/types";
@@ -54,6 +54,7 @@ export function toSharedSnapshot(a: Analysis, id: string): SharedSnapshot {
 }
 
 export async function createShare(a: Analysis): Promise<string> {
+  const db = getDb();
   const id = randomBytes(9).toString("base64url"); // 72 bits, URL-safe
   const snap = toSharedSnapshot(a, id);
   if (db) {
@@ -69,6 +70,7 @@ export async function createShare(a: Analysis): Promise<string> {
 }
 
 export async function getShare(id: string): Promise<SharedSnapshot | null> {
+  const db = getDb();
   if (!/^[A-Za-z0-9_-]{8,24}$/.test(id)) return null;
   if (db) {
     try {

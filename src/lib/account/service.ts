@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { analyses, users, watchlists, watchlistItems, alerts } from "@/lib/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -7,6 +7,7 @@ import type { Analysis, AnalysisSnapshot } from "@/lib/analysis/types";
 import { currentUser } from "@clerk/nextjs/server";
 
 export async function ensureUser(userId: string): Promise<void> {
+  const db = getDb();
   if (!db) return;
   try {
     const u = await currentUser();
@@ -17,6 +18,7 @@ export async function ensureUser(userId: string): Promise<void> {
 }
 
 export async function saveAnalysis(userId: string, a: Analysis): Promise<void> {
+  const db = getDb();
   if (!db) return;
   try {
     await ensureUser(userId);
@@ -29,6 +31,7 @@ export async function saveAnalysis(userId: string, a: Analysis): Promise<void> {
 }
 
 export async function listHistory(userId: string, limit = 50) {
+  const db = getDb();
   if (!db) return null;
   try {
     return await db.select({ id: analyses.id, symbol: analyses.symbol, name: analyses.name, horizon: analyses.horizon, pegScore: analyses.pegScore, band: analyses.band, regime: analyses.regime, price: analyses.price, createdAt: analyses.createdAt }).from(analyses).where(eq(analyses.userId, userId)).orderBy(desc(analyses.createdAt)).limit(limit);
@@ -36,6 +39,7 @@ export async function listHistory(userId: string, limit = 50) {
 }
 
 export async function getHistoryItem(userId: string, id: string): Promise<AnalysisSnapshot | null> {
+  const db = getDb();
   if (!db) return null;
   try {
     const rows = await db.select({ snapshot: analyses.snapshot }).from(analyses).where(and(eq(analyses.userId, userId), eq(analyses.id, id))).limit(1);
@@ -44,6 +48,7 @@ export async function getHistoryItem(userId: string, id: string): Promise<Analys
 }
 
 async function defaultWatchlist(userId: string) {
+  const db = getDb();
   if (!db) return null;
   await ensureUser(userId);
   const rows = await db.select().from(watchlists).where(eq(watchlists.userId, userId)).limit(1);
@@ -54,6 +59,7 @@ async function defaultWatchlist(userId: string) {
 }
 
 export async function isInWatchlist(userId: string, symbol: string): Promise<boolean | null> {
+  const db = getDb();
   if (!db) return null;
   try {
     const wl = await defaultWatchlist(userId);
@@ -64,6 +70,7 @@ export async function isInWatchlist(userId: string, symbol: string): Promise<boo
 }
 
 export async function listWatchlist(userId: string): Promise<string[] | null> {
+  const db = getDb();
   if (!db) return null;
   try {
     const wl = await defaultWatchlist(userId);
@@ -74,6 +81,7 @@ export async function listWatchlist(userId: string): Promise<string[] | null> {
 }
 
 export async function addToWatchlist(userId: string, symbol: string, max: number): Promise<{ ok: boolean; reason?: string }> {
+  const db = getDb();
   if (!db) return { ok: false, reason: "Database not configured" };
   const wl = await defaultWatchlist(userId);
   if (!wl) return { ok: false, reason: "Database not configured" };
@@ -84,6 +92,7 @@ export async function addToWatchlist(userId: string, symbol: string, max: number
 }
 
 export async function removeFromWatchlist(userId: string, symbol: string): Promise<void> {
+  const db = getDb();
   if (!db) return;
   const wl = await defaultWatchlist(userId);
   if (!wl) return;
@@ -91,6 +100,7 @@ export async function removeFromWatchlist(userId: string, symbol: string): Promi
 }
 
 export async function listAlerts(userId: string) {
+  const db = getDb();
   if (!db) return null;
   try {
     return await db.select().from(alerts).where(eq(alerts.userId, userId)).orderBy(desc(alerts.createdAt));
@@ -98,6 +108,7 @@ export async function listAlerts(userId: string) {
 }
 
 export async function createAlert(userId: string, symbol: string, type: typeof alerts.$inferInsert.type) {
+  const db = getDb();
   if (!db) return null;
   await ensureUser(userId);
   const id = nanoid(12);
@@ -106,6 +117,7 @@ export async function createAlert(userId: string, symbol: string, type: typeof a
 }
 
 export async function deleteAlert(userId: string, id: string) {
+  const db = getDb();
   if (!db) return;
   await db.delete(alerts).where(and(eq(alerts.userId, userId), eq(alerts.id, id)));
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { limits } from "@/config/site";
 import type { AnalysisUsage } from "@/lib/analysis/types";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { usageRecords } from "@/lib/db/schema";
 import { and, eq, gt, sql } from "drizzle-orm";
 
@@ -23,6 +23,7 @@ function memUsage(key: string): { used: number; oldest: number | null } {
 }
 
 export async function getUsage(key: string, plan: Plan): Promise<AnalysisUsage> {
+  const db = getDb();
   const limit = planLimit(plan);
   const since = new Date(Date.now() - WINDOW_MS);
   if (db) {
@@ -51,6 +52,7 @@ const recent = new Map<string, number>();
  * minutes (refresh, horizon switch) does not consume another read.
  */
 export async function consumeUsage(key: string, plan: Plan, symbol: string): Promise<{ allowed: boolean; usage: AnalysisUsage }> {
+  const db = getDb();
   const current = await getUsage(key, plan);
   const dk = `${key}:${symbol}`;
   const last = recent.get(dk);
