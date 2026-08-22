@@ -11,6 +11,9 @@ import { saveAnalysis, isInWatchlist } from "@/lib/account/service";
 import type { Horizon } from "@/lib/quant/types";
 import { site } from "@/config/site";
 
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
+
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ symbol: string }>; searchParams: Promise<{ h?: string }> };

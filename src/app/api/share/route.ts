@@ -7,6 +7,9 @@ import { getSubject } from "@/lib/usage/subject";
 import { throttle } from "@/lib/usage/limiter";
 import { site } from "@/config/site";
 
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
+
 export const runtime = "nodejs";
 
 const Body = z.object({ symbol: z.string().min(1).max(8), horizon: z.enum(["momentum", "swing", "position"]).default("swing") });

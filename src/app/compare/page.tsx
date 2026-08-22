@@ -11,6 +11,9 @@ import { getSubject } from "@/lib/usage/subject";
 import { limits } from "@/config/site";
 import { Disclaimer } from "@/components/layout/Disclaimer";
 
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Compare", description: "Compare PEG Score, momentum, relative strength, volatility and distance from highs across tickers." };
 export const dynamic = "force-dynamic";
 

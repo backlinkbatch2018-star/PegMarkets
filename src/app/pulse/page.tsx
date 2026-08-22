@@ -12,6 +12,9 @@ import { fmtPct, fmtDate } from "@/lib/quant/format";
 import { TRACKED_UNIVERSE } from "@/config/universe";
 import { Disclaimer } from "@/components/layout/Disclaimer";
 
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Market Pulse", description: "Today's market terrain: PEG market regime across SPY, QQQ and IWM, plus PEG Scores for the tracked universe." };
 export const revalidate = 600;
 

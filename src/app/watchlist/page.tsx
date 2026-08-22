@@ -11,6 +11,9 @@ import { fmtPct, fmtPrice, fmtDate } from "@/lib/quant/format";
 import { labelTone, toneText, ToneDot } from "@/components/ui/Tone";
 import { WatchlistButton } from "@/components/account/WatchlistButton";
 
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Watchlist" };
 export const dynamic = "force-dynamic";
 

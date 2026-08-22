@@ -3,6 +3,9 @@ import { computeQuant } from "@/lib/analysis/service";
 import { ogRedirect } from "@/lib/og/client";
 import { fmtDate } from "@/lib/quant/format";
 import { site } from "@/config/site";
+
+/** Market data + AI can exceed the default serverless timeout. */
+export const maxDuration = 60;
 export const runtime = "nodejs";
 export async function GET(_req: Request, { params }: { params: Promise<{ symbol: string }> }) {
   const { symbol: raw } = await params;
