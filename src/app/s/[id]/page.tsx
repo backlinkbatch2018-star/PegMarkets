@@ -76,7 +76,7 @@ export default async function SharePage({ params }: Props) {
       </Container>
       <Container className="mt-20">
         <div className="rounded-[28px] bg-deep text-cream p-10 text-center">
-          <p className="display text-[36px] sm:text-[44px]">Run your own read.<br /><em className="text-gold-2">No signup required.</em></p>
+          <p className="display text-[36px] sm:text-[44px]">Run your own read.<br /><em className="text-gold-2">Free account, three reads a day.</em></p>
           <Link href={`/analyze/${s.symbol}`} className="btn btn-light mt-6">Analyze {s.symbol} now</Link>
         </div>
         <div className="mt-8"><Disclaimer /></div>

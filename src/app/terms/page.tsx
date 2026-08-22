@@ -8,7 +8,7 @@ export default function Page() {
       <h2>Service</h2>
       <p>PEG Markets provides market research and educational information. It is not a broker, adviser or exchange and does not execute trades. See the Disclaimer for important limitations.</p>
       <h2>Accounts and plans</h2>
-      <p>Free access is limited to a number of analyses per rolling 24 hours. Paid plans are billed monthly and may be cancelled at any time; access continues until the end of the billing period. Usage limits for each plan are described on the Pricing page and may be adjusted with notice.</p>
+      <p>An account is required to run analyses. Free accounts are limited to a number of analyses per rolling 24 hours. Paid plans are billed monthly and may be cancelled at any time; access continues until the end of the billing period. Usage limits for each plan are described on the Pricing page and may be adjusted with notice.</p>
       <h2>Acceptable use</h2>
       <ul><li>Do not attempt to circumvent usage limits or access controls.</li><li>Do not scrape, resell or redistribute data or generated content at scale.</li><li>Do not use the service for unlawful purposes.</li></ul>
       <h2>Intellectual property</h2>

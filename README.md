@@ -12,7 +12,7 @@ Production: https://pegmarkets.com
 
 | Route | Purpose |
 |---|---|
-| `/` | Editorial homepage with the ticker analyzer (no signup required) |
+| `/` | Editorial homepage with the ticker analyzer (sign-in required to run an analysis) |
 | `/analyze/[symbol]` | The brief: PEG Score, Market Regime, Market Terrain, price chart, The Read, Signal Matrix, Scenario Map, supports/risks, Under the Surface |
 | `/pulse` | Market Pulse — regime across SPY/QQQ/IWM, AI market read, ranked tracked universe |
 | `/compare` | Side-by-side terrain profiles + comparison matrix (2 symbols free, 4 on Pro) |

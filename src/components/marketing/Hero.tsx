@@ -23,7 +23,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.32}>
             <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[12px] text-muted-2">
-              {["No signup required", "Real market data", "AI-assisted research"].map((t) => (
+              {["Free account · 3 reads a day", "Real market data", "AI-assisted research"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-moss" />{t}</li>
               ))}
             </ul>

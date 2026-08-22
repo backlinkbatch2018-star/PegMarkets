@@ -10,6 +10,7 @@ import { consumeUsage } from "@/lib/usage/limiter";
 import { saveAnalysis, isInWatchlist } from "@/lib/account/service";
 import type { Horizon } from "@/lib/quant/types";
 import { site } from "@/config/site";
+import { redirect } from "next/navigation";
 
 /** Market data + AI can exceed the default serverless timeout. */
 export const maxDuration = 60;
@@ -41,6 +42,7 @@ export default async function AnalyzePage({ params, searchParams }: Props) {
   if (!symbol) return <Shell><AnalysisState kind="invalid" symbol={raw.slice(0, 12)} /></Shell>;
 
   const subject = await getSubject();
+  if (!subject.signedIn) redirect(`/sign-in?redirect_url=${encodeURIComponent(`/analyze/${symbol}?h=${horizon}`)}`);
   const { allowed, usage } = await consumeUsage(subject.key, subject.plan, symbol);
   if (!allowed) return <Shell><AnalysisState kind="limit" resetsAt={usage.resetsAt} /></Shell>;
 

@@ -10,6 +10,7 @@ import { computeQuant, type QuantResult } from "@/lib/analysis/service";
 import { getSubject } from "@/lib/usage/subject";
 import { limits } from "@/config/site";
 import { Disclaimer } from "@/components/layout/Disclaimer";
+import { redirect } from "next/navigation";
 
 /** Market data + AI can exceed the default serverless timeout. */
 export const maxDuration = 60;
@@ -23,6 +24,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const max = subject.plan === "free" ? limits.anonymousCompare : limits.proCompare;
   const requested = (s ?? "").split(",").map((x) => normalizeSymbol(x)).filter((x): x is string => !!x);
   const unique = [...new Set(requested)];
+  if (unique.length >= 2 && !subject.signedIn) redirect(`/sign-in?redirect_url=${encodeURIComponent(`/compare?s=${unique.join(",")}`)}`);
   const truncated = unique.length > max;
   const symbols = unique.slice(0, max);
 

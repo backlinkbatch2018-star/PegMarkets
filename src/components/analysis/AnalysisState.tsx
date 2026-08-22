@@ -12,7 +12,7 @@ const copy: Record<StateKind, { eyebrow: string; title: React.ReactNode; body: s
   insufficient: { eyebrow: "Insufficient history", title: <>Not enough sessions<br /><em>to read yet.</em></>, body: "PEG needs at least thirty trading sessions to compute a reliable brief. Recent listings won't have enough terrain yet." },
   provider: { eyebrow: "Data unavailable", title: <>The market data feed<br /><em>is unreachable.</em></>, body: "Our provider didn't respond. This is usually brief — try again in a moment." },
   network: { eyebrow: "Connection", title: <>Something interrupted<br /><em>the read.</em></>, body: "Please try again." },
-  limit: { eyebrow: "Daily limit", title: <>You&apos;ve reached today&apos;s<br /><em>free reads.</em></>, body: "Free access includes three analyses per rolling 24 hours. Pro unlocks 100 reads a day, saved history, watchlists and alerts." },
+  limit: { eyebrow: "Daily limit", title: <>You&apos;ve reached today&apos;s<br /><em>free reads.</em></>, body: "Free accounts include three analyses per rolling 24 hours. Pro unlocks 100 reads a day, saved history, watchlists and alerts." },
 };
 
 export function AnalysisState({ kind, symbol, resetsAt }: { kind: StateKind; symbol?: string; resetsAt?: number }) {

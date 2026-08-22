@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 
 const tiers = [
-  { name: "Free", price: "$0", period: "", art: "/art/pricing-free.webp", cta: "Analyze free", href: "/#analyze", note: "No account required.", features: ["3 analyses / day", "PEG Score", "Market Regime", "Market Terrain", "Basic AI Read", "2-symbol Compare", "Market Pulse", "Share links"] },
+  { name: "Free", price: "$0", period: "", art: "/art/pricing-free.webp", cta: "Analyze free", href: "/sign-up", note: "Free account, no card required.", features: ["3 analyses / day", "PEG Score", "Market Regime", "Market Terrain", "Basic AI Read", "2-symbol Compare", "Market Pulse", "Share links"] },
   { name: "Pro", price: "$19", period: "/ month", art: "/art/pricing-pro.webp", cta: "Go Pro", href: "/sign-up?plan=pro", popular: true, features: ["100 analyses / day", "Full AI analysis", "Advanced signals", "4-symbol comparison", "Saved history", "Watchlists", "Share-image export", "Custom alerts", "Historical PEG Scores"] },
   { name: "Desk", price: "$49", period: "/ month", art: "/art/pricing-desk.webp", cta: "Get Desk", href: "/sign-up?plan=desk", features: ["500 analyses / day", "Everything in Pro", "Scanner", "50-symbol watchlists", "Custom screen rules", "CSV export", "Advanced rankings", "Morning market brief", "Priority processing"] },
 ];

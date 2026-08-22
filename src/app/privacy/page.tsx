@@ -5,7 +5,7 @@ export default function Page() {
   return (
     <LegalPage eyebrow="Privacy" title={<>What we collect,<br /><em>and what we don&apos;t.</em></>} updated="August 2026">
       <h2>Anonymous use</h2>
-      <p>You can use PEG Markets without an account. To apply the free daily limit we set a signed, HttpOnly cookie containing a random identifier. It is not linked to your identity and we do not fingerprint your device. We record the symbols analyzed against that identifier for usage accounting.</p>
+      <p>Browsing the marketing pages, Market Pulse and shared briefs does not require an account. Running an analysis requires signing in. We set a signed, HttpOnly cookie containing a random identifier for usage accounting; we do not fingerprint your device.</p>
       <h2>Accounts</h2>
       <p>Authentication is provided by Clerk. When you sign up we store your Clerk user ID and email address, together with your saved analyses, watchlists, alerts and subscription status. Payment details are handled by our payment processor and never stored by PEG Markets.</p>
       <h2>AI processing</h2>

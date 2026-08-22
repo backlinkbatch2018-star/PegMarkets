@@ -12,7 +12,7 @@ export function PricingCTA() {
         <Reveal>
           <div className="mx-auto max-w-[640px] text-center">
             <h2 className="display text-[44px] sm:text-[60px] lg:text-[68px]">Start reading the market<br /><em>with more clarity.</em></h2>
-            <p className="mt-5 text-[15.5px] text-muted">No signup needed to start.</p>
+            <p className="mt-5 text-[15.5px] text-muted">Free account. Three reads a day, no card required.</p>
             <Link href="/#analyze" className="btn btn-primary mt-8 h-12 px-7">Analyze a ticker</Link>
           </div>
         </Reveal>
