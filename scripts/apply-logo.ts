@@ -17,12 +17,9 @@ async function main() {
   const pad = Math.round(side * 0.08);
   const square = await sharp(trimmed).extend({ top: pad + Math.round((side - meta.height!) / 2), bottom: pad + Math.round((side - meta.height!) / 2), left: pad + Math.round((side - meta.width!) / 2), right: pad + Math.round((side - meta.width!) / 2), background: { r: 0, g: 0, b: 0, alpha: 0 } }).resize(1024, 1024).png().toBuffer();
 
-  // Ink mark (transparent) and cream mark (for dark surfaces) — recolor via alpha mask.
-  const alpha = await sharp(square).extractChannel("alpha").toBuffer();
-  const tint = (hex: string) => sharp({ create: { width: 1024, height: 1024, channels: 3, background: hex } }).joinChannel(alpha).png().toBuffer();
-  const ink = await tint("#171714");
-  const cream = await tint("#f5f1e8");
-  const gold = await tint("#c6a773");
+  // Ink mark: the generated pixels are already near-black. Cream mark: invert RGB, keep alpha.
+  const ink = await sharp(square).png().toBuffer();
+  const cream = await sharp(square).negate({ alpha: false }).png().toBuffer();
 
   await sharp(ink).resize(512).toFile("public/brand/logo-mark.png");
   await sharp(cream).resize(512).toFile("public/brand/logo-mark-cream.png");
@@ -45,7 +42,6 @@ async function main() {
   // Favicon SVG fallback -> PNG-based; keep icon.svg pointing to a PNG-embedded svg
   const b64 = (await sharp(icon).resize(64).png().toBuffer()).toString("base64");
   writeFileSync("public/icon.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><image href="data:image/png;base64,${b64}" width="64" height="64"/></svg>`);
-  void gold;
   console.log("logo assets written");
 }
 main();

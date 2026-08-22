@@ -8,7 +8,7 @@ import Link from "next/link";
  */
 export function PEGMark({ size = 24, className = "", tone = "ink" }: { size?: number; className?: string; tone?: "ink" | "cream" }) {
   const src = tone === "cream" ? (size > 48 ? "/brand/logo-mark-cream.png" : "/brand/logo-mark-cream-96.png") : size > 48 ? "/brand/logo-mark.png" : "/brand/logo-mark-96.png";
-  return <Image src={src} alt="" width={size} height={size} className={className} priority />;
+  return <Image src={`${src}?v=2`} alt="" width={size} height={size} className={className} unoptimized priority />;
 }
 
 export function PEGLogo({ variant = "full", size = 26, className = "", href = "/", tone = "ink" }: { variant?: "full" | "short" | "icon"; size?: number; className?: string; href?: string | null; tone?: "ink" | "cream" }) {
