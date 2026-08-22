@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${symbol} Market Analysis`,
     description: `PEG Score, market regime, trend, momentum, relative strength and risk read for ${symbol}.`,
     alternates: { canonical: `${site.url}/analyze/${symbol}` },
-    openGraph: { title: `${symbol} Market Analysis | PEG Markets`, description: `PEG Score, market regime, trend, momentum, relative strength and risk read for ${symbol}.`, images: [{ url: `/analyze/${symbol}/opengraph-image`, width: 1200, height: 630 }] },
+    openGraph: { title: `${symbol} Market Analysis | PEG Markets`, description: `PEG Score, market regime, trend, momentum, relative strength and risk read for ${symbol}.`, images: [{ url: `/analyze/${symbol}/og`, width: 1200, height: 630 }] },
     robots: { index: false, follow: true },
   };
 }
