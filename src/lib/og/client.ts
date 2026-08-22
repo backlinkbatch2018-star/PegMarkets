@@ -25,7 +25,9 @@ export async function renderOg(payload: { kind: "share" | "home" | "hero"; data?
   const init: RequestInit = { method: "POST", headers: { "Content-Type": "application/json" }, body };
   try {
     const b = await binding();
-    const res = b ? await b.fetch(new Request("https://og.internal/render", init)) : process.env.OG_WORKER_URL ? await fetch(process.env.OG_WORKER_URL, init) : null;
+    const call = () => (b ? b.fetch(new Request("https://og.internal/render", init)) : process.env.OG_WORKER_URL ? fetch(process.env.OG_WORKER_URL, init) : Promise.resolve(null));
+    let res = await call();
+    if (res && !res.ok) res = await call(); // a cold renderer isolate can miss its CPU budget once; the retry hits a warm one
     if (!res || !res.ok) return null;
     return new Response(res.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
   } catch (err) {

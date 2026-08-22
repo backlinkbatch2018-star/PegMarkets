@@ -20,7 +20,7 @@ interface ShareData { symbol: string; name: string; score: number; band: string;
 function contours(w: number, h: number) {
   const lines = [0, 1, 2, 3, 4].map((k) => `<path d="M0 ${h * 0.62 + k * 26} C ${w * 0.25} ${h * 0.58 + k * 22}, ${w * 0.45} ${h * 0.7 + k * 24}, ${w * 0.7} ${h * 0.6 + k * 20} S ${w * 0.92} ${h * 0.66 + k * 22}, ${w} ${h * 0.57 + k * 18}" fill="none" stroke="#171714" stroke-opacity="0.10" stroke-width="1"/>`).join("");
   const ridge = `<path d="M0 ${h} L0 ${h * 0.82} C ${w * 0.2} ${h * 0.74}, ${w * 0.35} ${h * 0.9}, ${w * 0.55} ${h * 0.8} S ${w * 0.85} ${h * 0.72}, ${w} ${h * 0.84} L${w} ${h} Z" fill="#b9c0a5" fill-opacity="0.35"/>`;
-  return `<svg style="position:absolute;top:0;left:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ridge}${lines}</svg>`;
+  return `<div style="position:absolute;top:0;left:0;width:${w}px;height:${h}px;display:flex"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ridge}${lines}</svg></div>`;
 }
 const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const arrow = (l: string) => /strong|accelerating|positive|leading|outperforming|constructive|low/i.test(l) ? "↑" : /weak|broken|fading|negative|lagging|high|elevated/i.test(l) ? "↓" : "→";
