@@ -1,36 +1,142 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PEG Markets
 
-## Getting Started
+**Pinpoint the setup. Read the market.**
 
-First, run the development server:
+PEG Markets is an AI-powered market-intelligence platform for individual traders. Enter a US ticker and receive a visual research brief covering trend structure, momentum, relative strength, volume, volatility, market regime, setup quality, risk and scenario analysis — built from real market data, scored deterministically, and interpreted in calibrated language.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Production: https://pegmarkets.com
+
+---
+
+## What it does
+
+| Route | Purpose |
+|---|---|
+| `/` | Editorial homepage with the ticker analyzer (no signup required) |
+| `/analyze/[symbol]` | The brief: PEG Score, Market Regime, Market Terrain, price chart, The Read, Signal Matrix, Scenario Map, supports/risks, Under the Surface |
+| `/pulse` | Market Pulse — regime across SPY/QQQ/IWM, AI market read, ranked tracked universe |
+| `/compare` | Side-by-side terrain profiles + comparison matrix (2 symbols free, 4 on Pro) |
+| `/pricing` | Free / Pro / Desk |
+| `/method` | Methodology — every value labelled CALCULATED / CLASSIFIED / AI INTERPRETED |
+| `/s/[id]` | Public share page; `/s/[id]/image` renders a 1200×675 share graphic |
+| `/watchlist`, `/history`, `/history/[id]`, `/alerts` | Authenticated workspace |
+| `/disclaimer`, `/privacy`, `/terms` | Legal |
+
+## Architecture
+
+```
+src/
+  app/                    Next.js App Router pages, route handlers, OG images, sitemap/robots
+  components/
+    analysis/             StockHeader, PEGScore, MarketRegime, MarketTerrain, AIRead, SignalMatrix,
+                          ScenarioMap, SupportsRisks, UnderTheSurface, ShareAnalysis, UsageMeter,
+                          TickerSearch, AnalysisLoading, AnalysisState, AnalysisView
+    charts/PriceChart     Recharts price + volume + MA overlays
+    compare/, pulse/, marketing/, account/, layout/, brand/, ui/
+  lib/
+    market-data/          MarketDataProvider interface + Yahoo implementation, TTL cache, symbol validation
+    quant/                Deterministic indicators, classifications, PEG Score, market regime, formatting
+    ai/                   OpenAI Responses API (structured output), sanitizer, schemas
+    analysis/             Orchestration: computeQuant → analyzeSymbol (AI read with deterministic fallback)
+    usage/                Signed anonymous cookie, rolling 24h limiter, throttle, subject/plan resolution
+    db/                   Drizzle schema + Postgres client (optional)
+    share/, account/, og/ Share snapshots, account services, share-card renderer
+  config/                 site, nav, limits, tracked universe
+scripts/                  generate-brand-assets.ts, generate-logo.ts, capture-orynth.ts, render-orynth-hero.ts
+drizzle/                  SQL migrations
+orynth-assets/            Listing hero + screenshots
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Data flow:** `TICKER → provider (quote + 2y daily bars + SPY/QQQ/IWM) → quant engine (indicators, classifications, PEG Score, regime) → AI read (structured JSON from supplied facts only) → editorial brief`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If OpenAI is unavailable the brief still renders with a deterministic, value-templated read. If the database is not configured, anonymous analysis keeps working with in-memory usage accounting.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### PEG Score
 
-## Learn More
+0–100 weighted classification of alignment between observable conditions (not a forecast):
+Trend 30% · Momentum 20% · Relative Strength 20% · Volume 10% · Volatility 10% · Market Regime 10%.
+Bands: 85–100 Exceptional · 70–84 Strong · 55–69 Constructive · 40–54 Mixed · 25–39 Weakening · 0–24 Defensive.
+See `src/lib/quant/score.ts` and `/method`.
 
-To learn more about Next.js, take a look at the following resources:
+## Installation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+cp .env.example .env.local   # fill in values
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Requires Node 20+.
 
-## Deploy on Vercel
+## Environment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variable | Required | Notes |
+|---|---|---|
+| `OPENAI_API_KEY` | for AI read + asset generation | Server-side only. Without it, deterministic reads render. |
+| `OPENAI_MODEL` | no | Default `gpt-5.4-mini` (Responses API, strict JSON schema) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | for auth | Clerk app. Sign-in/up URLs are in `.env.example`. |
+| `DATABASE_URL` | for history/watchlists/alerts/shared links persistence | Supabase Postgres. Use the **pooler** URL (`aws-0-<region>.pooler.supabase.com:6543`, user `postgres.<ref>`) — direct `db.*` hosts are IPv6-only. |
+| `ANON_COOKIE_SECRET` | recommended in prod | HMAC key for the anonymous usage cookie (falls back to `CLERK_SECRET_KEY`) |
+| `MARKET_DATA_PROVIDER` | no | `yahoo` (default). Add Polygon/Finnhub/Twelve Data in `src/lib/market-data/index.ts`. |
+| `NEXT_PUBLIC_APP_URL` | yes | `https://pegmarkets.com` in production |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Never commit `.env.local`.
+
+## OpenAI
+
+- The Read, Scenario Map and supports/risks use `openai.responses.create` with `text.format = json_schema (strict)`; output is validated with Zod and sanitized (no "buy/sell/guaranteed/will rise" language, no markup).
+- The model receives only computed values — never raw price arrays, news or fundamentals.
+- Brand artwork: `npm run assets` (`scripts/generate-brand-assets.ts`, gpt-image-2 → WebP in `public/art`). Logo candidates: `npx tsx scripts/generate-logo.ts`.
+
+## Clerk
+
+Created with `clerk init`. Google + email sign-in are configured in the Clerk dashboard (User & Authentication → Social connections). All Clerk UI is themed via `src/lib/clerk-appearance.ts`; branding badges are hidden in `globals.css`. Auth is only required for watchlist, history, alerts and subscriptions.
+
+## Market data
+
+`yahoo-finance2` (server-side, no credentials). Quotes are cached 60 s, history 15 min, benchmark context 10 min. Every brief displays its timestamp and "Data may be delayed". Values that cannot be computed render as **Unavailable** — never NaN or placeholders.
+
+## Database
+
+Drizzle ORM + Postgres. Tables: `users`, `subscriptions`, `analyses`, `shared_analyses`, `watchlists`, `watchlist_items`, `usage_records`, `alerts`.
+
+```bash
+npm run db:generate   # create migration from schema
+npx drizzle-kit migrate   # apply (uses DATABASE_URL)
+```
+
+## Billing
+
+Plans and limits live in `src/config/site.ts` and `src/lib/usage/limiter.ts`; the `subscriptions` table stores plan/status with a provider reference. Stripe checkout/webhooks are **not** wired in this build — the Pro/Desk CTAs route to sign-up and plans are activated by setting `subscriptions.plan` (see Known limitations).
+
+## Testing & quality
+
+```bash
+npm run lint        # eslint
+npm run typecheck   # tsc --noEmit
+npm test            # vitest — SMA, ROC, RSI, ATR, RS, volatility, drawdown, PEG Score bands, regime, null handling
+npm run build       # production build
+```
+
+## Orynth assets
+
+`orynth-assets/` contains the hero and screenshot set. Regenerate with `scripts/capture-orynth.ts` (needs `playwright`) against a running build; the hero is rendered by `/api/orynth-hero`.
+
+## Deployment (Vercel)
+
+1. Import the repo, framework preset Next.js.
+2. Add the environment variables above (production Clerk keys, pooler `DATABASE_URL`, `OPENAI_API_KEY`, `NEXT_PUBLIC_APP_URL=https://pegmarkets.com`, `ANON_COOKIE_SECRET`).
+3. Add `pegmarkets.com` as the domain; point DNS at Vercel.
+4. In Clerk, create a production instance for `pegmarkets.com` and swap keys.
+5. Run the migration against the production database.
+
+No server filesystem writes; all artwork is static in `public/`. Fonts used by OG images are bundled in `src/assets/fonts`.
+
+## Known limitations
+
+- Market data comes from a free, possibly-delayed source; swap in a licensed provider for production-grade latency.
+- Alert rules are persisted and modelled, but no notification delivery (email/push) or scheduled evaluation worker is included.
+- Stripe billing is not integrated; plan upgrades require a subscription row.
+- Scanner, CSV export and morning brief (Desk features) are defined in pricing but not yet implemented as routes.
+- Share snapshots fall back to process memory when `DATABASE_URL` is unset (links then don't survive restarts).
+- Historical PEG Scores are available only from saved analyses (no backfill).
