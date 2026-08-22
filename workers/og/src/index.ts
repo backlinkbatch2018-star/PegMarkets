@@ -4,7 +4,7 @@
  * POST JSON { kind: "share" | "home" | "hero", data?, width?, height? }.
  */
 import { ImageResponse } from "workers-og";
-import { FONT_SANS, FONT_SANS_BOLD, FONT_SERIF, FONT_SERIF_ITALIC, OG_BACKGROUND } from "./embedded";
+import { FONT_SANS, FONT_SANS_BOLD, FONT_SERIF, FONT_SERIF_ITALIC } from "./embedded";
 
 const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
 let fonts: { name: string; data: ArrayBuffer; weight: 400 | 600; style: "normal" | "italic" }[] | null = null;
@@ -16,14 +16,20 @@ const getFonts = () => (fonts ??= [
 ]);
 
 interface ShareData { symbol: string; name: string; score: number; band: string; regime: string | null; trend: string; momentum: string; rs: string; risk: string; asOf: string; mark: string }
+/** Cheap vector terrain: a few contour paths + a soft ridge. */
+function contours(w: number, h: number) {
+  const lines = [0, 1, 2, 3, 4].map((k) => `<path d="M0 ${h * 0.62 + k * 26} C ${w * 0.25} ${h * 0.58 + k * 22}, ${w * 0.45} ${h * 0.7 + k * 24}, ${w * 0.7} ${h * 0.6 + k * 20} S ${w * 0.92} ${h * 0.66 + k * 22}, ${w} ${h * 0.57 + k * 18}" fill="none" stroke="#171714" stroke-opacity="0.10" stroke-width="1"/>`).join("");
+  const ridge = `<path d="M0 ${h} L0 ${h * 0.82} C ${w * 0.2} ${h * 0.74}, ${w * 0.35} ${h * 0.9}, ${w * 0.55} ${h * 0.8} S ${w * 0.85} ${h * 0.72}, ${w} ${h * 0.84} L${w} ${h} Z" fill="#b9c0a5" fill-opacity="0.35"/>`;
+  return `<svg style="position:absolute;top:0;left:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ridge}${lines}</svg>`;
+}
 const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const arrow = (l: string) => /strong|accelerating|positive|leading|outperforming|constructive|low/i.test(l) ? "↑" : /weak|broken|fading|negative|lagging|high|elevated/i.test(l) ? "↓" : "→";
 
 function shareHtml(d: ShareData, w: number, h: number) {
   const dims = [["TREND", d.trend], ["MOMENTUM", d.momentum], ["RELATIVE STRENGTH", d.rs], ["RISK", d.risk]];
   return `<div style="width:${w}px;height:${h}px;display:flex;background:#f5f1e8;color:#171714;font-family:Sans;position:relative;overflow:hidden">
-  <img src="${OG_BACKGROUND}" width="${w}" height="${h}" style="position:absolute;top:0;left:0;object-fit:cover;opacity:0.55"/>
-  <div style="position:absolute;top:0;left:0;width:${w}px;height:${h}px;display:flex;background-image:linear-gradient(90deg, rgba(245,241,232,0.96) 0%, rgba(245,241,232,0.92) 55%, rgba(245,241,232,0.35) 100%)"></div>
+  <div style="position:absolute;top:0;left:0;width:${w}px;height:${h}px;display:flex;background-image:linear-gradient(180deg, #f7f3ea 0%, #ece7dc 100%)"></div>
+  ${contours(w, h)}
   <div style="position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:56px 64px;width:100%">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div style="display:flex;align-items:center;gap:12px"><img src="${d.mark}" width="30" height="30"/><span style="font-size:20px;font-weight:600;letter-spacing:2px">PEG</span></div>
@@ -52,8 +58,8 @@ function shareHtml(d: ShareData, w: number, h: number) {
 function brandHtml(kind: "home" | "hero", w: number, h: number, mark: string) {
   const hero = kind === "hero";
   return `<div style="width:${w}px;height:${h}px;display:flex;position:relative;background:#f5f1e8;color:#171714;font-family:Sans;overflow:hidden">
-  <img src="${OG_BACKGROUND}" width="${w}" height="${h}" style="position:absolute;top:0;left:0;object-fit:cover;opacity:0.7"/>
-  <div style="position:absolute;top:0;left:0;width:${w}px;height:${h}px;display:flex;background-image:linear-gradient(180deg, rgba(245,241,232,0.9) 0%, rgba(245,241,232,0.6) 55%, rgba(245,241,232,0.15) 100%)"></div>
+  <div style="position:absolute;top:0;left:0;width:${w}px;height:${h}px;display:flex;background-image:linear-gradient(180deg, #f7f3ea 0%, #ece7dc 100%)"></div>
+  ${contours(w, h)}
   <div style="position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:${hero ? "60px 72px" : "56px 72px"};width:100%">
     <div style="display:flex;align-items:center;gap:14px"><img src="${mark}" width="${hero ? 40 : 34}" height="${hero ? 40 : 34}"/><span style="font-size:${hero ? 26 : 22}px;font-weight:600;letter-spacing:3px">PEG</span></div>
     <div style="display:flex;flex-direction:column">${hero ? "" : `<span style="font-size:14px;letter-spacing:4px;color:#68655e;margin-bottom:18px">AI MARKET INTELLIGENCE</span>`}<span style="font-family:Serif;font-size:${hero ? 112 : 104}px;line-height:1;letter-spacing:-2px">Pinpoint the setup.</span><span style="font-family:Serif;font-style:italic;font-size:${hero ? 112 : 104}px;line-height:1;letter-spacing:-2px">Read the market.</span></div>
@@ -69,6 +75,14 @@ export default {
     const w = Math.min(2000, Math.max(400, body.width ?? 1200)), h = Math.min(2000, Math.max(300, body.height ?? 675));
     const mark = body.mark ?? body.data?.mark ?? "";
     const html = body.kind === "share" && body.data ? shareHtml({ ...body.data, mark }, w, h) : brandHtml(body.kind === "hero" ? "hero" : "home", w, h, mark);
-    return new ImageResponse(html, { width: w, height: h, fonts: getFonts(), headers: { "Cache-Control": "public, max-age=86400" } });
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(html));
+    const key = new Request(`https://og.pegmarkets.com/r/${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")}`);
+    const cache = (caches as unknown as { default: Cache }).default;
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const res = new ImageResponse(html, { width: w, height: h, fonts: getFonts(), headers: { "Cache-Control": "public, max-age=604800" } });
+    const copy = res.clone();
+    await cache.put(key, copy);
+    return res;
   },
 };
