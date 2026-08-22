@@ -6,7 +6,8 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pegmarkets" }, { "binding": "OG", "service": "pegmarkets-og" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pegmarkets" }],
+  "vars": { "OG_WORKER_URL": "https://pegmarkets-og.backlinkbatch2018.workers.dev" },
   "workers_dev": true,
   "routes": [
     { "pattern": "pegmarkets.com/*", "zone_name": "pegmarkets.com" },
