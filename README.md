@@ -126,10 +126,16 @@ npm run build       # production build
 
 The app ships with the OpenNext Cloudflare adapter (`open-next.config.ts`, `wrangler.jsonc`). Middleware runs on the edge runtime (`src/middleware.ts`) and OG fonts/background are embedded (`src/lib/og/embedded.ts`, regenerate with `npx tsx scripts/embed-og-assets.ts`).
 
-Workers Builds settings:
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx opennextjs-cloudflare deploy`
-- Node version: 20+ (`nodejs_compat` flag is set in `wrangler.jsonc`)
+Two workers keep the app inside the free-plan 3 MiB limit:
+
+| Worker | Source | Purpose |
+|---|---|---|
+| `pegmarkets` | repo root (`wrangler.jsonc`) | The Next.js app via OpenNext (~2.5 MiB compressed) |
+| `pegmarkets-og` | `workers/og` | Share/OpenGraph PNG renderer (satori + resvg). Called through the `OG` service binding; locally via `OG_WORKER_URL` |
+
+Deploy order: `cd workers/og && npm i && npx wrangler deploy`, then from the root `npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy`. On Workers Builds the root `postinstall` compiles the worker automatically (guarded by `WORKERS_CI`), so the deploy command can stay `npx wrangler deploy`.
+
+Secrets (`npx wrangler secret put <NAME>`): `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, `ANON_COOKIE_SECRET`. Public `NEXT_PUBLIC_*` values are inlined at build time. Traffic for `pegmarkets.com/*` and `www.pegmarkets.com/*` is attached via zone routes (existing proxied DNS records are kept).
 
 Add variables/secrets in the Worker settings: `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL` (pooler URL), `ANON_COOKIE_SECRET` as **secrets**; `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_CLERK_*_URL`, `NEXT_PUBLIC_APP_URL=https://pegmarkets.com` as **build-time variables** (NEXT_PUBLIC values are inlined at build). The custom domain route for pegmarkets.com is declared in `wrangler.jsonc`.
 
