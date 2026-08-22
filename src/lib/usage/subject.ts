@@ -15,7 +15,13 @@ export interface Subject {
 
 export async function getSubject(): Promise<Subject> {
   const db = getDb();
-  const { userId } = await auth();
+  let userId: string | null = null;
+  try {
+    userId = (await auth()).userId;
+  } catch (err) {
+    // Clerk not configured or middleware unavailable: continue anonymously.
+    console.warn("[subject] auth unavailable:", err instanceof Error ? err.message.slice(0, 80) : err);
+  }
   if (userId) {
     let plan: AnalysisUsage["plan"] = "free";
     if (db) {

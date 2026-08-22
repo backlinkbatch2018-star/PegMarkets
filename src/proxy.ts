@@ -18,12 +18,9 @@ async function withAnonCookie(req: NextRequest): Promise<NextResponse> {
   return res;
 }
 
-const clerkConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !!process.env.CLERK_SECRET_KEY;
-
 const withClerk = clerkMiddleware(async (_auth, req) => withAnonCookie(req));
 
 export default async function proxy(req: NextRequest, event: Parameters<typeof withClerk>[1]) {
-  if (!clerkConfigured) return withAnonCookie(req);
   try {
     return await withClerk(req, event);
   } catch (err) {
